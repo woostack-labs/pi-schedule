@@ -24,8 +24,8 @@ than a prompt typed into the same session. Only run the extension in projects yo
 review active jobs with `/schedule`.
 
 A fire delivers its prompt as a custom message. It never runs slash commands, skills, prompt
-templates or shell commands itself. Session limits (at most 10 jobs, each firing at most once
-a minute) bound cost, but each fire can still incur provider charges.
+templates or shell commands itself. [Limits](docs/usage.md#limits) bound the cost, but each fire
+can still incur provider charges.
 
 ## Session storage
 
