@@ -41,9 +41,7 @@
     "format:check": "oxfmt --check .",
     "check": "npm run lint && npm run format:check && npm run typecheck && npm test",
     "test:package": "node scripts/test-package.mjs",
-    "release:check": "node scripts/release-notes.mjs",
-    "changelog:generate": "node scripts/generate-changelog.mjs",
-    "pr-title:check": "node scripts/check-pr-title.mjs"
+    "release:check": "node scripts/release-notes.mjs"
   },
   "dependencies": {
     "croner": "11.1.0"

@@ -2,7 +2,7 @@ import { randomBytes } from "node:crypto";
 import { Cron } from "croner";
 
 export const MAX_JOBS = 10;
-export const MIN_DELAY_MS = 60_000;
+const MIN_DELAY_MS = 60_000;
 // setTimeout fires immediately for delays above 2^31-1 ms (~24.8 days), so longer waits re-arm in chunks.
 const MAX_TIMER_MS = 2 ** 31 - 1;
 const DURATION_UNITS: Record<string, number> = { s: 1_000, m: 60_000, h: 3_600_000, d: 86_400_000 };
@@ -41,7 +41,7 @@ export const systemClock: Clock = {
   clearTimeout: (handle) => clearTimeout(handle as NodeJS.Timeout),
 };
 
-export interface SchedulerHooks {
+interface SchedulerHooks {
   /** Deliver a fire. Throwing reports the error and does not count the run. */
   fire(job: Job, run: number): void;
   error(job: Job, error: unknown): void;
@@ -112,12 +112,12 @@ export class Scheduler {
     return job;
   }
 
-  /** Next `count` fire times (epoch ms) for an active job. */
-  upcoming(id: string, count = 2): number[] {
+  /** Next two fire times (epoch ms) for an active job. */
+  upcoming(id: string): number[] {
     const entry = this.#entries.get(id);
     if (!entry) return [];
     if (!entry.cron) return [entry.nextAt];
-    return entry.cron.nextRuns(count, new Date(entry.nextAt - 1)).map((date) => date.getTime());
+    return entry.cron.nextRuns(2, new Date(entry.nextAt - 1)).map((date) => date.getTime());
   }
 
   list(): { job: Job; nextAt: number }[] {
