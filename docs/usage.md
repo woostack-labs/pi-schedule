@@ -53,6 +53,7 @@ matches again, or a delay that is too short, returns a tool error, and no job is
 
 ```text
 /schedule                                    List jobs
+/schedule list                               List jobs
 /schedule cron "<expr>" [tz=<IANA>] [name=<name>] [maxRuns=<n>] <prompt>
 /schedule in <duration> [name=<name>] <prompt>
 /schedule cancel <id|all>

@@ -2,7 +2,8 @@
 
 Pushing a `v*` tag runs [`release.yml`](https://github.com/woostack-labs/pi-schedule/blob/main/.github/workflows/release.yml).
 It checks and packs the tagged commit, waits for approval, publishes to npm, and creates the
-GitHub release from that version's `CHANGELOG.md` section.
+GitHub release from that version's `CHANGELOG.md` section, followed by GitHub's list of merged pull
+requests.
 
 ## npm trusted publisher
 
@@ -13,10 +14,14 @@ GitHub Actions publisher, or publishing fails:
 | --------------- | ------------- | ------------- | ----------- |
 | `woostack-labs` | `pi-schedule` | `release.yml` | `npm`       |
 
-**Owner step before the next release:** set this, and allow `npm publish` if npm asks which
-actions to permit. On 9 December it had not been done since the repository moved to
-`woostack-labs`. After the first release published this way, turn off token publishing on npm and
-revoke unused tokens. Then delete this paragraph.
+**Owner steps before the next release** (delete each once done):
+
+- Set this publisher, which had not been done on 9 December, and allow `npm publish` if npm asks.
+  After the first release published this way, turn off token publishing on npm and revoke unused
+  tokens.
+- Add release maintainers back to the bypass list of the
+  [`v*` tag ruleset](https://github.com/woostack-labs/pi-schedule/rules/27772683). It is empty, so
+  GitHub rejects the tag push in step 4 for everyone.
 
 `npm whoami` does not test this setup. Publishing uses no npm token, and the workflow refuses one.
 
@@ -35,15 +40,17 @@ renamed or deleted, the next run creates a new one with no approval.
 
 ## Release
 
-1. On a branch from current `main`, with full history and tags, set the version and draft the notes:
+1. On a branch from current `main`, set the version and list what was merged since the last release:
 
    ```sh
    npm version 0.2.0 --no-git-tag-version
-   npm run changelog:generate -- --from v0.1.0   # the previous release tag
+   gh api repos/woostack-labs/pi-schedule/releases/generate-notes -f tag_name=v0.2.0 \
+     -f target_commitish=main -f previous_tag_name=v0.1.0 --jq .body
    ```
 
-2. Edit the new `CHANGELOG.md` section for users: what changed, what breaks and how to migrate.
-   Notes under `Unreleased` are copied into it, so clear them there. Leave older sections alone.
+2. Add a `## [0.2.0]` section to `CHANGELOG.md` by hand: what changed for users, which Pi versions
+   work, and any steps to take. Don't list commits or pull requests. Move anything under
+   `Unreleased` into it, and leave older sections alone.
 3. Open a pull request. CI runs every release check. Merge it after review.
 4. Tag the merged commit. This starts a real release, so never push a tag as a test.
 
