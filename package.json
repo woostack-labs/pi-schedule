@@ -44,7 +44,7 @@
     "release:check": "node scripts/release-notes.mjs"
   },
   "dependencies": {
-    "croner": "11.1.0"
+    "croner": "11.2.0"
   },
   "devDependencies": {
     "@earendil-works/pi-ai": "1.10.0",
